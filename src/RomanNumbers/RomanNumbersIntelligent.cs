@@ -27,7 +27,7 @@ public static class RomanNumbersIntelligent
     /// <summary>
     /// The tens.
     /// </summary>
-    private static readonly string[] Tens = new[] { string.Empty, "X", "XX", "XXX", "XL", "L", "LX", "LXX", "LXXX", "LC" };
+    private static readonly string[] Tens = new[] { string.Empty, "X", "XX", "XXX", "XL", "L", "LX", "LXX", "LXXX", "XC" };
 
     /// <summary>
     /// The ones.
