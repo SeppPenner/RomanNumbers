@@ -183,15 +183,15 @@ Do not silently "clean up" these, they are existing behaviour:
 
 1. Make the change.
 2. Add an entry at the top of `Changelog.md` in the existing format:
-   `* **Version 1.0.2.0 (2026-08-15)** : Short description.`
+   `* **Version 1.0.3.0 (2026-08-17)** : Short description.`
 3. Commit that.
-4. Tag the commit with the plain version number, no `v` prefix (`1.0.1`, `1.0.0`). The existing tags
-   are lightweight tags, create new ones the same way.
+4. Tag the commit with the plain version number, no `v` prefix (`1.0.2`, `1.0.1`, `1.0.0`). The
+   existing tags are lightweight tags, create new ones the same way.
 5. Push the commits and the tag.
 
-The version in the `Changelog.md` has four parts (`1.0.2.0`), the tag has three (`1.0.2`).
+The version in the `Changelog.md` has four parts (`1.0.3.0`), the tag has three (`1.0.3`).
 GitVersion turns the tag into the assembly version, so an untagged commit produces something like
-`1.0.2-1+Branch.main.Sha...`. There is no installer to build and no package to push, so the release
+`1.0.3-1+Branch.main.Sha...`. There is no installer to build and no package to push, so the release
 ends with the push.
 
 ## Git
