@@ -82,7 +82,7 @@ dotnet run --project src/RomanNumbers.Test/RomanNumbers.Test.csproj -c Release
 benchmark only produces meaningful numbers in `Release`, and it takes minutes. Do not start it just
 to check that something compiles.
 
-- Single target framework `net9.0` in all three projects, no multi-targeting, no
+- Single target framework `net10.0` in all three projects, no multi-targeting, no
   `RuntimeIdentifiers`. Nothing in the code is Windows specific.
 - `src/Directory.Build.props` exists but sets exactly one property, `GenerateDocumentationFile`.
   Everything else lives directly in the three `.csproj` files and is duplicated there. Because the
@@ -157,6 +157,11 @@ Do not silently "clean up" these, they are existing behaviour:
   break for a library that is not versioned as a package, so it stays.
 - **`RomanBenchmark.Number` is a public field.** BenchmarkDotNet requires a public field or property
   for `[Params]`, a private one is not filled. It is not a style slip.
+- **The benchmark names its runtime a second time.** `RomanBenchmark` carries
+  `[SimpleJob(RuntimeMoniker.Net10_0)]`, which BenchmarkDotNet uses to build and run its own copy of
+  the project. That moniker has to be raised together with the `TargetFramework`, the compiler does
+  not connect the two. It sat at `Net70` while the projects were already on `net9.0`, so the
+  benchmark needed a .NET 7 runtime that no longer had to be installed.
 - **The committed benchmark results are old.** `BenchmarkResults` was produced with BenchmarkDotNet
   0.13.9 on .NET 7 and a Ryzen 9 3950X. No build step refreshes it, `[RPlotExporter]` additionally
   needs a local R installation for the plots. Numbers from a different machine are not comparable,

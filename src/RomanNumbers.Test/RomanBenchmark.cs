@@ -12,7 +12,7 @@ namespace RomanNumbers.Test;
 /// <summary>
 /// The Roman numbers benchmark.
 /// </summary>
-[SimpleJob(RuntimeMoniker.Net70)]
+[SimpleJob(RuntimeMoniker.Net10_0)]
 [RPlotExporter]
 public class RomanBenchmark
 {
