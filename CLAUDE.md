@@ -10,12 +10,15 @@ a library with one algorithm and some dead code.
 The repository is **not** published as a NuGet package: no `GeneratePackageOnBuild`, no `PackageId`,
 no push script, no installer. Consumers copy the classes or reference the project.
 
-One solution `src/RomanNumbers.sln` with exactly two projects:
+One solution `src/RomanNumbers.sln` with exactly three projects:
 
 - `src/RomanNumbers/RomanNumbers.csproj`, `OutputType` `Library`, the actual code.
 - `src/RomanNumbers.Test/RomanNumbers.Test.csproj`, `OutputType` `Exe`, the benchmark. Despite the
   name it contains **no** unit tests, its `Main` does nothing but
   `BenchmarkRunner.Run<RomanBenchmark>()`.
+- `src/RomanNumbers.Tests/RomanNumbers.Tests.csproj`, MSTest, the unit tests, added in version
+  1.0.2.0. The singular `.Test` is the benchmark, the plural `.Tests` are the tests. Watch the
+  final s.
 
 Layout inside `src/RomanNumbers`:
 
@@ -38,6 +41,21 @@ range, that is what makes the benchmark a fair comparison.
 `src/RomanNumbers.Test` holds `Program.cs`, `RomanBenchmark.cs` and its own `GlobalUsings.cs`.
 `RomanBenchmark` runs both methods over the twelve numbers in its `[Params]` list.
 
+Layout inside `src/RomanNumbers.Tests`:
+
+- `RomanNumberTestsBase.cs`: the contract both implementations have to fulfil, written once. It is
+  `abstract`, carries all `[TestMethod]`s and gets the implementation under test through the
+  `protected abstract string GetRomanNumber(int number)`.
+- `RomanNumbersIntelligentTests.cs` and `RomanNumbersStupidTests.cs`: the two `[TestClass]`es. They
+  do nothing but override that one method, MSTest runs the inherited tests for both. A new test for
+  the conversion belongs in the base class, not in one of them.
+- `TestDataProvider.cs`: the numbers whose Roman spelling is written out by hand, the numbers
+  outside the range, `GetArabicNumber` as an independent reader and `IsCanonical` as a check of the
+  spelling. Neither helper calls the code under test.
+- `ImplementationComparisonTests.cs`: both implementations return the same string for all 3999
+  numbers and reject the same input.
+- `GlobalUsings.cs`: all usings of the test project.
+
 Repository root: `README.md` (the only user documentation), `Changelog.md`, `Updating.md`,
 `License.txt` (MIT), `.gitattributes`, `.gitignore` and the `BenchmarkResults` folder. There is no
 `HowToUse.md` and no screenshots.
@@ -53,19 +71,24 @@ dotnet build src/RomanNumbers.sln
 ```
 
 ```powershell
+dotnet test src/RomanNumbers.sln
+```
+
+```powershell
 dotnet run --project src/RomanNumbers.Test/RomanNumbers.Test.csproj -c Release
 ```
 
-The benchmark only produces meaningful numbers in `Release`, and it takes minutes. Do not start it
-just to check that something compiles.
+`dotnet test` runs the unit tests, the benchmark project has no test adapter and is skipped. The
+benchmark only produces meaningful numbers in `Release`, and it takes minutes. Do not start it just
+to check that something compiles.
 
-- Single target framework `net9.0` in both projects, no multi-targeting, no `RuntimeIdentifiers`.
-  Nothing in the code is Windows specific.
+- Single target framework `net9.0` in all three projects, no multi-targeting, no
+  `RuntimeIdentifiers`. Nothing in the code is Windows specific.
 - `src/Directory.Build.props` exists but sets exactly one property, `GenerateDocumentationFile`.
-  Everything else lives directly in the two `.csproj` files and is duplicated there. Because the
+  Everything else lives directly in the three `.csproj` files and is duplicated there. Because the
   documentation file is generated, a missing XML doc comment is warning `CS1591`, and warnings are
-  errors here.
-- `TreatWarningsAsErrors` is enabled in both projects, so every warning breaks the build, NuGet
+  errors here, in the test project too.
+- `TreatWarningsAsErrors` is enabled in all projects, so every warning breaks the build, NuGet
   warnings (`NU****`) from restore included. A clean build reports zero warnings, keep it that way.
 - `NU1803` (HTTP source usage during restore) is the one warning suppressed via `NoWarn`. Fix
   warnings instead of extending that list. `NuGetAudit` and `NuGetAuditMode=all` are on, so a
@@ -75,8 +98,14 @@ just to check that something compiles.
 - Restore needs nuget.org. If a private feed is configured globally on the machine and answers 404
   for public packages, restore fails with `NU1301`. Then build with an explicit source:
   `dotnet build src/RomanNumbers.sln --source https://api.nuget.org/v3/index.json`.
-- A behaviour change in the conversion is verified by comparing both implementations against each
-  other over the full range `1` to `3999`. They agreeing is the strongest check this repository has.
+- Tests are MSTest, in the single test project `src/RomanNumbers.Tests`, which follows the same
+  package set as the sibling repositories: `Microsoft.NET.Test.Sdk`, `MSTest.TestAdapter`,
+  `MSTest.TestFramework`, `coverlet.collector` and `GitVersion.MsBuild`. `dotnet test` runs 82
+  tests, they need no network and touch no file, so a test run leaves the working tree untouched.
+  Never claim a test run happened without running it.
+- Several tests walk the whole range `1` to `3999` in a loop. That is deliberate, the conversion is
+  cheap enough that a full sweep costs milliseconds and it beats sampling. Do not narrow those
+  loops to a handful of values.
 
 ## Code conventions
 
@@ -105,7 +134,10 @@ Do not silently "clean up" these, they are existing behaviour:
 
 - **Two implementations on purpose.** `RomanNumbersIntelligent` and `RomanNumbersStupid` solve the
   same problem twice. Neither is dead code, deleting the slower one destroys the reason the
-  repository exists. A change to the conversion has to be made in both or in neither.
+  repository exists. A change to the conversion has to be made in both or in neither, and
+  `ImplementationComparisonTests` fails as soon as they drift apart. Up to version 1.0.1.0 they did
+  drift: the `Tens` table of the intelligent one held `LC` instead of `XC`, which was wrong for the
+  400 numbers with a nine in the tens place. That is why the comparison test exists.
 - **`RomanNumbersStupid` passes spaces as characters for the thousands.**
   `GetRomanNumber(currentValue, 'M', ' ', ' ')` hands a blank as the "five" and "ten" character,
   because there is no Roman digit for 5000 or 10000. That is safe only because the thousands digit

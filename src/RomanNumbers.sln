@@ -7,6 +7,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "RomanNumbers", "RomanNumber
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "RomanNumbers.Test", "RomanNumbers.Test\RomanNumbers.Test.csproj", "{72C1E719-A1E6-4582-88F4-4F68D94A1E8B}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "RomanNumbers.Tests", "RomanNumbers.Tests\RomanNumbers.Tests.csproj", "{2FBFDC44-F539-4C3C-8D81-F10A9803F7A0}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +23,10 @@ Global
 		{72C1E719-A1E6-4582-88F4-4F68D94A1E8B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{72C1E719-A1E6-4582-88F4-4F68D94A1E8B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{72C1E719-A1E6-4582-88F4-4F68D94A1E8B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2FBFDC44-F539-4C3C-8D81-F10A9803F7A0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2FBFDC44-F539-4C3C-8D81-F10A9803F7A0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2FBFDC44-F539-4C3C-8D81-F10A9803F7A0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2FBFDC44-F539-4C3C-8D81-F10A9803F7A0}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
